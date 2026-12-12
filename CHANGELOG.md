@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.1](https://github.com/pdeslaur/cloudflare-sts/compare/v0.27.0...v0.27.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** Go 1.27.5 and golang.org/x/net v0.64.0 ([#30](https://github.com/pdeslaur/cloudflare-sts/issues/30)) ([be014fa](https://github.com/pdeslaur/cloudflare-sts/commit/be014fae38002e098f7c78e96faaafe49a474e45))
+* refuse a user in key and issuer URLs ([#29](https://github.com/pdeslaur/cloudflare-sts/issues/29)) ([a3acc8c](https://github.com/pdeslaur/cloudflare-sts/commit/a3acc8c6d55af281facb0dcfb92733ba93796ab3))
+
 ## [0.27.0](https://github.com/pdeslaur/cloudflare-sts/compare/v0.26.1...v0.27.0) (2026-11-27)
 
 
