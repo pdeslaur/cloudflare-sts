@@ -66,15 +66,23 @@ const FETCH_TIMEOUT_MS: u32 = 10 * 1000;
 ///
 /// Why it isn't.
 pub fn check_url(url: &str) -> Result<(), &'static str> {
+    // Anything before an `@` in the authority is userinfo, so
+    // `http://127.0.0.1:80@host/` is host's, not loopback.
+    let userinfo = |rest: &str| {
+        rest.split(['/', '?', '#'])
+            .next()
+            .is_some_and(|a| a.contains('@'))
+    };
     let loopback = ["http://127.0.0.1", "http://localhost", "http://[::1]"]
         .iter()
         .any(|prefix| {
-            url.strip_prefix(prefix)
-                .is_some_and(|rest| rest.is_empty() || rest.starts_with([':', '/']))
+            url.strip_prefix(prefix).is_some_and(|rest| {
+                (rest.is_empty() || rest.starts_with([':', '/'])) && !userinfo(rest)
+            })
         });
     let https = url
         .strip_prefix("https://")
-        .is_some_and(|rest| !rest.is_empty() && !rest.starts_with('/'));
+        .is_some_and(|rest| !rest.is_empty() && !rest.starts_with('/') && !userinfo(rest));
     if url.contains(char::is_whitespace) || !(https || loopback) {
         return Err("must be an https:// URL");
     }
@@ -356,6 +364,7 @@ mod tests {
             "http://127.0.0.1:8788",
             "http://localhost",
             "http://[::1]:9000/oidc",
+            "https://issuer.example.com/a@b",
         ] {
             assert_eq!(check_url(url), Ok(()), "{url}");
         }
@@ -365,6 +374,10 @@ mod tests {
             "http://127.0.0.1.example.com",
             "http://localhost.example.com",
             "https://issuer.example.com/a b",
+            "http://127.0.0.1:80@attacker.example/jwks",
+            "http://localhost@attacker.example",
+            "http://[::1]:9000@attacker.example",
+            "https://user@issuer.example.com",
         ] {
             assert!(check_url(url).is_err(), "{url}");
         }
